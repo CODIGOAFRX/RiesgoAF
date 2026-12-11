@@ -1,0 +1,8 @@
+codigo,nombre,tipo,divisa,valor_eur,exposicion,vol_propia_pct
+SPX,S&P 500,EQUITY,USD,385000,1,5
+NDX,Nasdaq 100,EQUITY,USD,210000,1.3,12
+SX5E,Euro Stoxx 50,EQUITY,EUR,180000,1.05,9
+BUND,Bono alemán a 10 años,BOND,EUR,165000,8.5,1.2
+UST,Tesoro de EE. UU. a 7 años,BOND,USD,125000,6.1,1.5
+XAU,Oro físico,GOLD,USD,85000,1,0
+CASH,Efectivo,CASH,EUR,100000,0,0

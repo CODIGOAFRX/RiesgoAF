@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 40" fill="none" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+ <title>RiesgoAF</title>
+ <path d="M3 23C12 23 12 4 21 4S30 23 39 23" stroke="#3968fc"/>
+ <path d="M6 29C15 29 15 10 24 10S33 29 42 29" stroke="#539bff"/>
+ <path d="M9 35C18 35 18 16 27 16S36 35 45 35" stroke="#a2e3ff"/>
+ <path d="M3 23Q6 23 8.5 19.5M6 29Q9 29 11.5 25.5M9 35Q12 35 14.5 31.5" stroke="#ff805f"/>
+</svg>

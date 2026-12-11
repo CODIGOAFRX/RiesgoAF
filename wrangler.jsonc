@@ -1,0 +1,15 @@
+{
+  "name": "riesgoaf",
+  "main": "cloud/worker.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "www.pedrogomez.dev/proyecto/riesgoaf*", "zone_name": "pedrogomez.dev" },
+    { "pattern": "pedrogomez.dev/proyecto/riesgoaf*", "zone_name": "pedrogomez.dev" }
+  ],
+  "assets": {
+    "directory": "./cloud/target/site",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  }
+}

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#000000">
+  <title>RiesgoAF · Riesgo de cartera</title>
+  <meta name="description" content="Explora 50.000 escenarios de mercado en 3D. Calcula el riesgo por posición y prueba cambios en bolsa, tipos de interés y divisas con RiesgoAF.">
+  <link rel="icon" href="riesgoaf.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="terrain.css">
+  <script defer src="transport.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="live.js"></script>
+  <script defer src="terrain.js"></script>
+</head>
+<body>
+<header>
+ <div class="shell top">
+  <a class="brand" href="#resumen"><img src="riesgoaf.svg" alt="" width="34" height="32">RiesgoAF</a>
+  <nav aria-label="Análisis">
+    <a href="#resumen">Resumen</a>
+    <a href="#escenarios">Escenarios</a>
+    <a href="#correlaciones">Correlaciones</a>
+  </nav>
+  <div class="top-tools">
+   <button id="guide" class="plain" aria-label="Ver metodología"><i data-icon="book"></i><span>Metodología</span></button>
+   <button id="export" class="ink"><i data-icon="download"></i>Exportar</button>
+  </div>
+ </div>
+</header>
+<main class="shell">
+ <div class="heading">
+  <div>
+   <div class="kicker">Riesgo de cartera <span>/</span> EUR</div>
+   <div class="name"><h1 id="portfolioName">Cartera global</h1><span id="badge">Ejemplo</span></div>
+  </div>
+  <div class="controls">
+   <label id="timeLabel">Horizonte<select id="days"><option value="1">1 día</option><option value="10" selected>10 días</option><option value="21">21 días</option><option value="63">63 días</option></select></label>
+   <label id="levelLabel">Confianza<select id="level"><option selected value="95">95 %</option><option value="97.5">97,5 %</option><option value="99">99 %</option></select></label>
+   <button id="import"><i data-icon="upload"></i>Importar CSV</button>
+  </div>
+ </div>
+ <div id="error" role="alert" hidden></div>
+ <div id="loading" role="status">Calculando la distribución de resultados…</div>
+ <div id="results" hidden>
+  <section id="metrics" aria-label="Indicadores de riesgo" class="metrics">
+   <div class="metric capital">
+    <label for="capital" class="sub">Valor de cartera <i data-icon="edit"></i></label>
+    <form id="capitalForm">
+     <div class="amount"><input id="capital" required type="text" inputmode="decimal" autocomplete="off" maxlength="20" aria-describedby="capitalNote"><span>€</span></div>
+     <small><label id="capitalNote" for="capital">Edita el importe para recalcular</label></small>
+     <div id="amountActions" hidden><button type="submit" class="primary">Aplicar</button><button type="button" class="plain" id="undo">Cancelar</button></div>
+    </form>
+    <strong id="capitalPrint"></strong>
+   </div>
+   <div class="metric" id="varMetric"></div>
+   <div class="metric" id="esMetric"></div>
+   <div class="metric" id="volMetric"></div>
+  </section>
+  <div id="resumen" class="page">
+   <section id="live" aria-label="Control de la simulación">
+    <div class="live-head"><span class="pulse"></span><strong>Monte Carlo</strong><span id="state" role="status"></span></div>
+    <div class="run-track">
+     <div class="split"><span id="runs"></span><span id="progressLabel"></span></div>
+     <progress max="50000" value="0" aria-label="Escenarios calculados"></progress>
+     <input type="range" id="replay" min="1" max="50" value="50" aria-label="Revisar resultados por lote" hidden>
+    </div>
+    <div class="live-actions">
+     <select aria-label="Velocidad de simulación" id="speed"><option value="360">0,5×</option><option value="180" selected>1×</option><option value="60">3×</option></select>
+     <button id="pause">Pausar</button>
+     <button id="finish" title="Calcular todo lo que falta en un lote">Completar</button>
+     <button id="runAgain" class="primary" hidden>Volver a simular</button>
+    </div>
+   </section>
+   <div class="panels">
+    <section class="panel density">
+     <div class="title"><h2>Distribución de resultados</h2>
+      <button class="help" data-info="hist" aria-label="Interpretar la distribución 3D"></button>
+     </div>
+     <div class="legend"><span><b></b>1.000 escenarios por fila</span><span id="tail"><b></b>Cola de pérdidas</span></div>
+     <div class="plot">
+      <div id="land">
+       <canvas id="surface" tabindex="0" aria-label="Distribución 3D por lotes. Arrastra o usa las flechas para girar."></canvas>
+       <button id="expand" title="Abrir el recorrido 3D y grabar vídeo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>Explorar 3D</button>
+       <span id="orbitHint">Arrastra para girar</span>
+      </div>
+     </div>
+     <div class="evolution">
+      <span>Evolución del VaR</span>
+      <svg id="trace" role="img" aria-label="VaR acumulado a medida que crece la muestra" viewBox="0 0 400 36" preserveAspectRatio="none"></svg>
+      <strong id="latest"></strong>
+     </div>
+     <p class="insight" id="insight"></p>
+    </section>
+    <section class="panel ranking">
+     <div class="title"><h2>Contribución al riesgo</h2><button class="help" data-info="share" aria-label="Interpretar la contribución al riesgo"></button></div>
+     <div class="legend"><span><b></b>Aporte al ES</span><span><b class="tick"></b>Peso en cartera</span></div>
+     <div id="bars"></div>
+     <p class="insight" id="concentration"></p>
+    </section>
+   </div>
+   <section class="positions">
+    <div class="title">
+     <h2>Posiciones <span id="nPos"></span></h2>
+     <div class="actions"><button id="reset" class="plain" hidden>Volver al ejemplo</button><button id="add"><i data-icon="plus"></i>Añadir posición</button></div>
+    </div>
+    <div class="scroll"><table id="holdings"></table></div>
+   </section>
+  </div>
+  <div id="escenarios" class="page" hidden>
+   <section class="panel scenarios">
+    <div class="shock">
+     <div class="title"><h2>Prueba de estrés</h2><button class="help" data-info="stress" aria-label="Interpretar escenarios"></button></div>
+     <label class="sr" for="preset">Elegir escenario</label>
+     <select id="preset">
+      <option value="joint">Caída conjunta</option>
+      <option value="y22">2022 · Repunte de tipos</option>
+      <option value="y20">2020 · Año de pandemia</option>
+      <option value="rates">Subida de tipos</option>
+      <option value="dollar">Debilidad del dólar</option>
+      <option value="crash">Desplome bursátil</option>
+      <option value="rally">Recuperación</option>
+      <option value="neutral">Sin cambios</option>
+      <option value="custom" disabled>Personalizado</option>
+     </select>
+     <div id="sliders"></div>
+     <p id="scenarioNote" class="sub"></p>
+    </div>
+    <div class="shock-result">
+      <div class="sub">Impacto en la cartera</div><div id="delta" aria-live="polite"></div>
+      <div id="after"></div>
+      <div id="waterfall"></div>
+      <p class="insight" id="driver"></p>
+    </div>
+   </section>
+   <section class="positions"><div class="title"><h2>Revaloración por posición</h2></div>
+   <div class="scroll"><table id="stressRows"></table></div></section>
+  </div>
+  <div id="correlaciones" class="page" hidden>
+   <section class="panel matrix">
+    <div class="title"><h2>Correlaciones del modelo</h2><button class="help" data-info="corr" aria-label="Interpretar las correlaciones"></button></div>
+    <p class="sub">Rendimientos logarítmicos en euros. <span class="interactive">Selecciona un cruce para ver el detalle.</span></p>
+    <div class="scroll"><table id="correlation"></table></div>
+    <div class="scale"><span>−1</span><i></i><span>+1</span><span>— Sin variación</span></div>
+    <p id="pair" aria-live="polite" class="insight"></p>
+    <div id="printPairs"></div>
+   </section>
+  </div>
+ </div>
+ <footer><span>RiesgoAF · Pedro Gómez</span><span>Modelo ilustrativo con parámetros hipotéticos. Sin cotizaciones en directo.</span></footer>
+</main>
+<dialog id="dialog" aria-labelledby="modalHeading">
+ <div class="title"><h2 id="modalHeading"></h2><button class="plain" id="close" aria-label="Cerrar"><i data-icon="close"></i></button></div>
+ <div id="content"></div>
+ <div id="formError" role="alert" hidden></div>
+</dialog>
+<dialog id="studio" aria-label="Recorrido de la distribución en 3D">
+ <canvas id="scene" tabindex="0" aria-label="Gira con las flechas o arrastra. Desplázate para recorrer los lotes."></canvas>
+ <div class="cinemaTop">
+  <h2><img src="riesgoaf.svg" width="26" alt=""> RiesgoAF <span>Distribución 3D</span></h2>
+  <button id="record">Grabar vídeo</button>
+  <button id="exitStudio" aria-label="Salir del recorrido" title="Cerrar (Esc)" data-icon="close"></button>
+ </div>
+ <div class="cinemaBottom">
+  <div id="cinemaStatus" role="status">Usa el scroll para recorrer los lotes</div>
+  <div class="transport">
+   <button id="playFilm">Reproducir</button>
+   <input type="range" min="0" max="1000" value="0" id="scrub" aria-label="Avance del recorrido">
+   <output id="filmFrame"></output>
+   <button id="homeCamera">Centrar</button>
+  </div>
+ </div>
+</dialog>
+<noscript>Activa JavaScript para conectar la interfaz con el motor Java.</noscript>
+</body></html>

@@ -1,0 +1,41 @@
+.transport,.cinemaTop,.cinemaTop h2{display:flex;align-items:center}
+#land,#studio{background:#000;color:#fff}
+#land{position:absolute;inset:0;overflow:hidden;border-radius:10px;border:1px solid #20242e}
+#land canvas,#scene{width:100%;height:100%;display:block;cursor:grab;touch-action:pan-y;outline-offset:-3px}
+#land canvas:active,#scene:active{cursor:grabbing}
+#expand,#studio button{height:34px;background:#142348b0;border:1px solid #94b5ff45;backdrop-filter:blur(8px);color:#e1ebff;font-size:13px}
+#expand:hover,#studio button:hover{background:#273c69}
+#expand{position:absolute;right:13px;top:13px;font-size:12px;height:31px;padding:0 10px}
+#expand svg{width:14px}
+#orbitHint{position:absolute;left:15px;bottom:11px;color:#9cadd2;pointer-events:none;font-size:11px}
+@media screen{
+ .plot{min-height:clamp(280px,23vw,360px)}
+ .density .legend span:first-child b{background:#3778ee}
+}
+#studio{position:fixed;inset:0;width:100%;height:100dvh;max-height:none;max-width:none;padding:0;border-radius:0;margin:0;overflow:hidden;overscroll-behavior:contain}
+body:has(#studio[open]){overflow:hidden}
+#scene{touch-action:none}
+.cinemaTop,.cinemaBottom{position:absolute;left:4%;right:4%}
+.cinemaTop{top:4%;gap:12px}
+.cinemaTop h2{gap:9px;font-size:21px;margin-right:auto}
+.cinemaTop h2 span{border-left:1px solid #374564;font-weight:450;font-size:14px;padding-left:14px;margin-left:6px;color:#9eaed3;letter-spacing:0}
+.cinemaTop img{width:34px}
+#studio #exitStudio{padding:0;width:35px}
+#record:before{content:'';border-radius:50%;width:7px;height:7px;background:#ff7959}
+.cinemaBottom{bottom:4%;margin:auto;max-width:980px}
+#cinemaStatus{text-align:center;color:#b1c3e6;font-size:13px;margin-bottom:14px}
+.transport{gap:18px}
+#playFilm{min-width:105px}
+#scrub{flex:1;accent-color:#87cbff}
+#filmFrame{white-space:nowrap;color:#cbd9ff;font-size:13px;min-width:48px}
+@media(max-width:650px){
+ .density .title{flex-wrap:wrap}
+ .plot{min-height:245px}
+ #expand{font-size:11px;padding:0 7px;height:28px;top:9px;right:9px}
+ #orbitHint{bottom:7px;left:11px;font-size:10px}
+ .cinemaTop{gap:7px}.cinemaTop h2 span{display:none}
+ .transport{gap:7px}#studio button{font-size:12px;padding-inline:8px}
+ #playFilm{min-width:84px}
+ #cinemaStatus{font-size:12px}
+}
+@media print{#studio,#orbitHint,#expand{display:none!important}}
